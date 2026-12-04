@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
-import { notifyUnread, requestProfiles, type Plate, type Profile } from './bridge'
+import { notifyUnread, requestProfiles, type Flex, type Plate, type Profile } from './bridge'
 import {
   DEFAULT_ROOMS, DOMAIN, MUC, PUBLIC_ROOMS, connect, isPublic, isRoomJid, roomNick, setPublicNick, getArchivePolicy, joinRoom, moderate, sendMessage, setActive, setArchivePolicy, setOmemo,
   uploadFile, useChat, correctLast, type ArchivePolicy, type ChatMessage, type Reply,
@@ -68,13 +68,72 @@ function PlateTag({ plate }: { plate: Plate }) {
   )
 }
 
+const num = (n: number) => Math.trunc(n).toLocaleString('en-US')
+const ART_URL_RE = /^(https:\/\/|\/)/
+
+function FlexTag({ flex }: { flex: Flex }) {
+  const main = flex.main
+  const art = main?.item.data?.art
+  const rows: [string, string][] = []
+  if (main?.paid !== undefined) rows.push(['Paid', main.paid === null ? '—' : `${num(main.paid)} ALN`])
+  if (main?.worth !== undefined) rows.push(['Worth', main.worth === null ? '—' : `${num(main.worth)} ALN`])
+  if (flex.score !== undefined) rows.push(['Credit score', num(flex.score)])
+  if (flex.collection !== undefined) rows.push(['Collection', `${num(flex.collection)} ALN`])
+  return (
+    <span className="flex">
+      {main && (
+        <span className="flex-main">
+          {art && ART_URL_RE.test(art)
+            ? <img src={art} alt="" className="flex-art" />
+            : <span className="flex-art flex-initials">{(art || main.item.name).slice(0, 2)}</span>}
+          {main.serial !== undefined && <span className="flex-serial">#{main.serial}</span>}
+        </span>
+      )}
+      {!main && flex.score !== undefined && <span className="flex-text">Score {num(flex.score)}</span>}
+      {!main && flex.collection !== undefined && <span className="flex-text">{num(flex.collection)} ALN</span>}
+      <span className="flex-tip" role="tooltip">
+        {main && (
+          <b className="flex-item">
+            {main.item.name}
+            {main.serial !== undefined && <span className="muted"> #{main.serial}{main.item.supply !== null ? `/${main.item.supply}` : ''}</span>}
+          </b>
+        )}
+        {rows.map(([label, value]) => <span key={label} className="flex-row"><span className="muted">{label}</span><span>{value}</span></span>)}
+      </span>
+    </span>
+  )
+}
+
+const HEX_RE = /^#[0-9a-f]{6}$/i
+const SHINE = 'linear-gradient(100deg, transparent 40%, rgba(255,255,255,0.8) 50%, transparent 60%)'
+
+function nameLook(profile: Profile | undefined, fallback: string): { className?: string; style: CSSProperties } {
+  const colour = profile?.chatColour && HEX_RE.test(profile.chatColour) ? profile.chatColour : fallback
+  const stops = (profile?.chatName?.colours ?? []).filter(c => HEX_RE.test(c))
+  const anim = profile?.chatName?.anim
+  if (stops.length < 2 && anim !== 'shimmer') return { style: { color: colour } }
+  const flow = anim === 'flow' && stops.length >= 2
+  const base = stops.length >= 2 ? `linear-gradient(90deg, ${(flow ? [...stops, stops[0]] : stops).join(', ')})` : `linear-gradient(${colour}, ${colour})`
+  const shine = anim === 'shimmer'
+  return {
+    className: `name-fill${flow ? ' name-flow' : shine ? ' name-shimmer' : ''}`,
+    style: {
+      backgroundImage: shine ? `${SHINE}, ${base}` : base,
+      backgroundSize: shine ? '300% 100%, 100% 100%' : flow ? '200% 100%' : '100% 100%',
+      backgroundPosition: shine ? '120% 0, 0 0' : '0% 50%',
+    },
+  }
+}
+
 function Name({ username, profile }: { username: string; profile?: Profile }) {
   const rank = rankOf(profile)
+  const look = nameLook(profile, rank?.colour || 'var(--text)')
   return (
     <span className="name">
-      <b style={{ color: profile?.chatColour || rank?.colour || 'var(--text)' }}>{username}</b>
+      <b className={look.className} style={look.style}>{username}</b>
       {rank && <span className="rank" style={{ color: rank.colour }}>{rank.label}</span>}
       {profile?.nameplate && <PlateTag plate={profile.nameplate} />}
+      {profile?.flex && <FlexTag flex={profile.flex} />}
     </span>
   )
 }

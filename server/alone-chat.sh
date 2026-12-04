@@ -893,11 +893,12 @@ http {
         add_header Access-Control-Max-Age 600;
         return 204;
       }
-      limit_except PUT { deny all; }
+      if (\$request_method != PUT) { return 405; }
       add_header Access-Control-Allow-Origin "https://chat.alo.ne" always;
       proxy_pass http://$BACKEND_HOSTPORT/internal/chat/upload/\$1\$is_args\$args;
       proxy_set_header X-Chat-Secret "$CHAT_SECRET";
       proxy_set_header Cookie "";
+      proxy_set_header Origin "";
       proxy_request_buffering off;
       proxy_read_timeout 300s;
     }
@@ -907,6 +908,7 @@ http {
       proxy_pass http://$BACKEND_HOSTPORT/internal/chat/file/\$1;
       proxy_set_header X-Chat-Secret "$CHAT_SECRET";
       proxy_set_header Cookie "";
+      proxy_set_header Origin "";
     }
     location /mb/ {
       alias /srv/mb-media/;
@@ -962,8 +964,9 @@ echo "$roles" | jq '
   (reduce (.moderators[]) as $u ($r; .[$u] = "Moderator")) as $m |
   (reduce (.admins[]) as $u ($m; .[$u] = "Admin")) as $rank |
   .plates as $plates |
-  def entry($u): {rank: ($rank[$u] // ""), name: $u, plate: (if $plates[$u] then (($plates[$u].icon // "" | icon) + " " + $plates[$u].text | ltrimstr(" ")) else "" end)};
-  ([$rank | keys[]] + [$plates | keys[]] | unique) as $users |
+  (.ircColours // {}) as $irc |
+  def entry($u): {rank: ($rank[$u] // ""), name: $u, plate: (if $plates[$u] then (($plates[$u].icon // "" | icon) + " " + $plates[$u].text | ltrimstr(" ")) else "" end), irc: ($irc[$u] // "")};
+  ([$rank | keys[]] + [$plates | keys[]] + [$irc | keys[]] | unique) as $users |
   (reduce $users[] as $u ({}; .["xmpp:" + $u] = entry($u) | .["irc:" + $u] = entry($u))) +
   (reduce (.discord | to_entries[]) as $d ({}; .["discord:" + $d.key] = entry($d.value)))
 ' > "$dir/ranks.json.tmp" && mv "$dir/ranks.json.tmp" "$dir/ranks.json"
@@ -1114,6 +1117,8 @@ entry := (gateway == "lobby" || gateway == "pl") ? undefined : ranks[key]
 out := name
 if entry != undefined {
   if msgProtocol == "discord" { out = entry.name }
+  // Chat colour
+  if is_string(entry.irc) && text.re_match("^[0-9][0-9]$", entry.irc) { out = "\x03" + entry.irc + out + "\x0f" }
   if entry.rank != "" { out = out + " [" + entry.rank + "]" }
 }
 out = out + " · " + msgProtocol
@@ -1156,6 +1161,8 @@ if inProtocol == "telegram" && text.has_prefix(msgText, "⤷") {
     msgText = "↪ " + nick + ": " + text.replace(quote, "\n", " ", -1) + "\n" + parts[2]
   }
 }
+
+if outProtocol != "irc" { msgUsername = text.re_replace("\x03[0-9][0-9]|\x0f", msgUsername, "") }
 
 msgText = text.re_replace(`\[([^\]]*)\]\((https?://[^)\s]*)\)`, msgText, "$1 ($2)")
 msgText = text.re_replace("[\x02\x03\x0f\x16\x1d\x1f]", msgText, "")

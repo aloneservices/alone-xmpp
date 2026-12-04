@@ -1,5 +1,16 @@
 export type Plate = { text: string; fg: string; bg: string; border?: string | null; icon?: string | null }
 
+export type Flex = {
+  score?: number
+  collection?: number
+  main?: {
+    item: { id: string; slug: string; type: string; name: string; data: { art?: string } | null; supply: number | null }
+    serial?: number
+    paid?: number | null
+    worth?: number | null
+  }
+}
+
 export type Profile = {
   nid: number
   staffType: number
@@ -8,6 +19,8 @@ export type Profile = {
   biolinkUsername: string | null
   nameplate?: Plate
   chatColour?: string
+  chatName?: { colours?: string[]; anim?: 'flow' | 'shimmer' }
+  flex?: Flex
 }
 
 const ORIGINS = (import.meta.env.VITE_PARENT_ORIGINS || 'https://alo.ne').split(',').map((o: string) => o.trim())
