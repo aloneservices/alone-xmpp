@@ -1,0 +1,67 @@
+html.embed { background: transparent; }
+html.embed body { min-height: 0; background: var(--background); border-radius: 12px; overflow: hidden; font-size: 13px; }
+html.embed body::before, html.embed body::after { display: none; }
+html.embed body > :not(#embed) { display: none !important; }
+
+#embed { position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 16px; }
+#embed .ring { flex: none; width: 112px; height: 112px; }
+#embed .ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#embed .tick { stroke: var(--foreground); stroke-opacity: .14; stroke-width: 1.4; stroke-linecap: round; transition: stroke .35s ease, stroke-opacity .35s ease; }
+#embed .tick.long { stroke-opacity: .32; }
+#embed .tick.lit { stroke: var(--primary-light); stroke-opacity: 1; }
+#embed .tick.gap { stroke: #c97b8c; stroke-opacity: .75; }
+#embed .solid { fill: none; stroke: var(--primary); stroke-width: 3.2; opacity: 0; transition: opacity .6s ease .15s; }
+#embed[data-state="ok"] .solid { opacity: 1; }
+#embed[data-state="ok"] .tick { stroke-opacity: 0; transition-delay: .1s; }
+#embed[data-state="error"] .ring { opacity: .35; }
+#embed .count { font: 600 13px 'Geist Mono', ui-monospace, monospace; fill: var(--foreground); }
+#embed .hash { font: 400 8px 'Geist Mono', ui-monospace, monospace; fill: var(--text-faint); }
+
+#embed .text { min-width: 0; display: grid; gap: 3px; }
+#embed .title { margin: 0; font: 600 15px/1.3 'Radio Canada Big', sans-serif; letter-spacing: -0.01em; color: var(--foreground); }
+#embed[data-state="ok"] .title { color: var(--primary-light); }
+#embed[data-state="changed"] .title { color: #e3a3b1; }
+#embed .sub { margin: 0; color: var(--text-muted); font-size: 12.5px; }
+#embed .note { margin: 0; color: var(--text-faint); font-size: 12px; }
+#embed details { font-size: 12px; color: var(--text-muted); }
+#embed summary { cursor: pointer; color: var(--primary-light); }
+#embed details ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; max-height: 160px; overflow: auto; font: 11px 'Geist Mono', monospace; word-break: break-all; }
+#embed .retry { justify-self: start; margin-top: 4px; height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(124,107,255,0.32); background: rgba(124,107,255,0.14); color: var(--primary-light); font: 600 12px 'Figtree', sans-serif; cursor: pointer; }
+#embed .retry:focus-visible, #embed summary:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+
+#embed .route { display: none; flex: 1; min-width: 0; max-width: 560px; margin-left: auto; }
+#embed .route svg { display: block; width: 100%; height: auto; overflow: visible; }
+#embed .route .path { fill: none; stroke: var(--primary-light); stroke-opacity: .7; stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s ease forwards; }
+#embed .route .path.two { animation-delay: .5s; }
+#embed .route .path.three { animation-delay: 1s; }
+#embed .route .side { fill: none; stroke: var(--text-faint); stroke-width: 1; stroke-dasharray: 3 4; }
+#embed .route .node { fill: rgba(255,255,255,0.03); stroke: var(--border); }
+#embed .route .node.cf { stroke-dasharray: 3 3; }
+#embed .route text { font: 500 10px 'Figtree', sans-serif; fill: var(--text-muted); }
+#embed .route text.small { font-size: 9px; fill: var(--text-faint); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Strip, card, wide and full screen come from the frame's own width */
+@media (max-width: 419px) {
+  #embed { padding: 8px 12px; gap: 10px; }
+  #embed .ring { width: 40px; height: 40px; }
+  #embed .count, #embed .hash { display: none; }
+  #embed .title { font: 600 13px/1.3 'Figtree', sans-serif; }
+  #embed .sub, #embed .note { display: none; }
+}
+@media (min-width: 900px) {
+  #embed { padding: 20px 24px; gap: 24px; }
+  #embed .ring { width: 150px; height: 150px; }
+  #embed .route { display: block; }
+}
+@media (min-width: 1600px) {
+  #embed { padding: 48px 64px; gap: 48px; }
+  #embed .ring { width: 240px; height: 240px; }
+  #embed .title { font-size: 22px; }
+  #embed .sub { font-size: 15px; }
+  #embed .route { max-width: 900px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #embed .tick, #embed .solid { transition: none; }
+  #embed .route .path { animation: none; stroke-dashoffset: 0; }
+}

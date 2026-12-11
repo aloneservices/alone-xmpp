@@ -4,7 +4,7 @@ const DASHBOARD_DOMAINS = ['alo.ne', 'afra.id', 'ra.pe', 'e.rip', 'sexu.al', 'de
 
 const SOURCES = [
   { name: 'Webchat (chat.alo.ne)', list: `${HASHES}/webchat.txt.asc`, base: 'https://chat.alo.ne/web' },
-  { name: 'Dashboard', list: `${HASHES}/dashboard.txt.asc`, base: 'https://alo.ne', pages: ['/', '/login', '/dashboard'], domains: DASHBOARD_DOMAINS },
+  { name: 'Dashboard', list: `${HASHES}/dashboard.txt.asc`, base: 'https://alo.ne', pages: ['/', '/login', '/dashboard', '/dashboard/ledger'], domains: DASHBOARD_DOMAINS },
 ]
 
 const LINE = /^([0-9a-f]{64}) {2}(\/\S+)$/gm
