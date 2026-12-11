@@ -18,7 +18,7 @@
   // Only ever posts to a dashboard domain, never *
   function parentOrigin() {
     const ancestor = location.ancestorOrigins && location.ancestorOrigins[0]
-    const hosts = [ancestor ? new URL(ancestor).hostname : null, params.get('host')]
+    const hosts = [URL.canParse(ancestor) ? new URL(ancestor).hostname : null, params.get('host')]
     const host = hosts.find(h => h && DASHBOARD_DOMAINS.includes(h))
     return host ? `https://${host}` : null
   }
