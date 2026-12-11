@@ -939,8 +939,6 @@ http {
     ssl_certificate_key /etc/letsencrypt/live/alone-chat/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     add_header Strict-Transport-Security "max-age=31536000" always;
-    # Ledger embeds the check, only the dashboard domains in check.js may frame it
-    add_header Content-Security-Policy "frame-ancestors https://alo.ne https://afra.id https://ra.pe https://e.rip https://sexu.al https://deni.al https://karamb.it https://trapst.ar https://drugabu.se" always;
     location / { proxy_pass http://127.0.0.1:8087/check/; }
   }
 }
