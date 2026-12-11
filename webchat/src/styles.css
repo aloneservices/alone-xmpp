@@ -70,9 +70,11 @@ input, select, textarea { width: 100%; padding: 6px 8px; border-radius: 8px; bac
 .note { margin: 6px 14px; font-size: 11px; color: var(--faint); }
 .message { display: flex; gap: 8px; padding: 4px 14px; }
 .message:hover { background: var(--hover); }
-.skeleton { display: flex; align-items: center; gap: 8px; padding: 6px 14px; animation: pulse 1.6s ease-in-out infinite; opacity: .25; }
-.skeleton span { height: 12px; border-radius: 999px; background: var(--hover); flex-shrink: 0; }
-.skeleton .fill { flex: 1; opacity: .6; }
+.messages.loading { overflow: hidden; }
+.skeleton { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 14px; animation: pulse 1.6s ease-in-out infinite; opacity: .25; }
+.skeleton span { height: 10px; border-radius: 999px; background: var(--hover); flex-shrink: 0; }
+.skeleton span:last-child { opacity: .6; }
+.skeleton.member { padding: 0 8px; }
 @keyframes pulse { 50% { opacity: .55; } }
 .time { font: 10px 'Geist Mono', monospace; color: var(--faint); padding-top: 3px; flex-shrink: 0; }
 .content { flex: 1; min-width: 0; }

@@ -14,7 +14,7 @@ const ICONS: Record<string, string> = {
   star: '⭐', crown: '👑', gem: '💎', shield: '🛡', flame: '🔥', bolt: '⚡', heart: '❤', skull: '💀',
   moon: '🌙', sun: '☀', leaf: '🍃', spade: '♠', club: '♣', diamond: '♦', clover: '🍀', dice: '🎲',
 }
-const SKELETON =Array.from({ length: 8 }, (_, i) => 56 + (i % 3) * 12)
+const SKELETON = Array.from({ length: 40 }, (_, i) => ({ name: 48 + (i * 37) % 40, text: 18 + (i * 53) % 52 }))
 const RANKS = {
   admin: { label: 'Admin', colour: '#ef4444' },
   moderator: { label: 'Moderator', colour: '#a855f7' },
@@ -366,7 +366,7 @@ export default function App() {
         )}
         {notice && <div className="notice">{notice}</div>}
 
-        <div className="messages">
+        <div className={`messages ${loading ? 'loading' : ''}`}>
           {isRoom && room?.error && (
             <p className="note">
               {room.error}{' '}
@@ -386,9 +386,9 @@ export default function App() {
                 : 'Encryption is off for this chat. Messages and files are readable by the server.'}
             </p>
           )}
-          {loading && SKELETON.map((width, i) => (
-            <div key={i} className="skeleton" style={{ animationDelay: `${i * 70}ms` }}>
-              <span style={{ width: 38 }} /><span style={{ width }} /><span className="fill" />
+          {loading && SKELETON.map((row, i) => (
+            <div key={i} className="skeleton" style={{ animationDelay: `${(i % 8) * 70}ms` }}>
+              <span style={{ width: 30 }} /><span style={{ width: row.name }} /><span style={{ width: `${row.text}%` }} />
             </div>
           ))}
           {!loading && messages.map(message => (
@@ -412,9 +412,9 @@ export default function App() {
             <button title="Cancel reply" onClick={() => setReplyTo(null)}>✕</button>
           </div>
         )}
-        {!loading && <footer className="composer">
+        <footer className="composer">
           <input ref={fileInput} type="file" hidden onChange={e => e.target.files?.[0] && upload(e.target.files[0])} />
-          <button className="icon" title="Upload a file" disabled={status !== 'online' || uploading} onClick={() => fileInput.current?.click()}>{uploading ? '…' : '📎'}</button>
+          <button className="icon" title="Upload a file" disabled={loading || uploading} onClick={() => fileInput.current?.click()}>{uploading ? '…' : '📎'}</button>
           <div className="input-wrap">
           <div className="ghost" aria-hidden="true"><span>{draft}</span>{ghost}</div>
           <textarea
@@ -428,18 +428,21 @@ export default function App() {
             }}
             rows={1}
             maxLength={4000}
-            disabled={status !== 'online'}
-            placeholder={status === 'online' ? `Message ${isRoom ? '#' : '@'}${short(active)}` : 'Connecting'}
+            disabled={loading}
+            placeholder={!loading ? `Message ${isRoom ? '#' : '@'}${short(active)}` : 'Connecting'}
           />
           </div>
-          <button className="primary" disabled={status !== 'online' || !draft.trim()} onClick={send}>Send</button>
-        </footer>}
+          <button className="primary" disabled={loading || !draft.trim()} onClick={send}>Send</button>
+        </footer>
       </section>
 
       {isRoom && (
         <aside className="members">
-          <p className="label">Members · {occupants.length}</p>
-          {occupants.map(o => (
+          <p className="label">Members{!loading && ` · ${occupants.length}`}</p>
+          {loading && SKELETON.slice(0, 10).map((row, i) => (
+            <div key={i} className="skeleton member" style={{ animationDelay: `${(i % 8) * 70}ms` }}><span style={{ width: row.name }} /></div>
+          ))}
+          {!loading && occupants.map(o => (
             <button key={o.nick} className="item" onClick={() => !publicRoom && o.nick !== username && o.nick !== 'bridge' && setActive(`${o.nick}@${DOMAIN}`)}>
               <Name username={o.nick} profile={publicRoom ? undefined : profiles[o.nick]} />
             </button>
