@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Alone Services · Code check</title>
 <link rel="stylesheet" href="alone.css">
-<link rel="stylesheet" href="embed.css">
+<link rel="stylesheet" href="check.css">
 <script src="embed.js"></script>
 </head>
 <body>
@@ -19,79 +19,83 @@
   </div>
 </div>
 
-<main class="page">
-  <header class="hero">
+<main class="page check-page">
+  <header>
     <h1>Code <span class="gradient">check</span></h1>
-    <p class="lead">Checks that the code alo.ne serves right now matches the code we signed and published, so
-      nobody has quietly swapped it to capture passwords or encryption keys.</p>
-    <div class="meta">
-      <span class="mono">Served directly · not through Cloudflare</span>
-      <span>·</span>
-      <a href="https://legal.alo.ne">Legal &amp; privacy</a>
-    </div>
+    <p>Makes sure nobody has swapped our code to steal passwords or encryption keys.</p>
   </header>
 
-  <div class="layout">
-    <aside class="toc">
-      <nav>
-        <p class="label">Contents</p>
-        <a href="#run-check">Run the check</a>
-        <a href="#proves">What it proves</a>
-        <a href="#manual">Check it yourself</a>
-      </nav>
-    </aside>
+  <div class="panel">
+    <noscript><b>JavaScript is off.</b> The automatic check needs it, but you don't. Follow "Check it yourself" below.</noscript>
 
-    <div class="content">
-      <section id="run-check">
-        <div class="section-head"><span class="badge">01</span><h2>Run the check</h2></div>
-        <p>This page
-          downloads every published file fresh and compares it with the hashes in our signed release list on GitHub,
-          which is outside cloudflare control.</p>
-        <noscript>
-          <div class="callout warn"><b>JavaScript is off.</b> The automatic check needs it, but you don't: follow
-            the manual steps under "Check it yourself", which only need a terminal with <code>gpg</code>,
-            <code>curl</code> and <code>sha256sum</code>.</div>
-        </noscript>
-        <p><button class="button" id="run" hidden>Run the check</button> <span id="summary"></span></p>
-        <div id="results"></div>
-      </section>
+    <div class="status needs-js" id="status" role="status" data-state="running">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="spinner" d="M21 12a9 9 0 1 1-6.219-8.56"/>
+        <path class="shield" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+        <path class="tick-mark" d="m9 12 2 2 4-4"/>
+        <path class="alert-mark" d="M12 8v4M12 16h.01"/>
+      </svg>
+      <div>
+        <p id="status-title"></p>
+        <p id="status-text"></p>
+      </div>
+    </div>
 
-      <section id="proves">
-        <div class="section-head"><span class="badge">02</span><h2>What it proves</h2></div>
-        <div class="data"><span class="tag">It proves</span><p>The files served to this browser, right now, match
-          the release we signed.</p></div>
-        <div class="data"><span class="tag">It also catches</span><p>Any script the dashboard pages load that isn't
-          in the signed release, including one added on the way by Cloudflare or anyone else. Those show as NOT SIGNED.
-          It can't check the small inline scripts in each page, because they change on every request.</p></div>
-        <div class="data"><span class="tag">It doesn't prove</span><p>That a targeted attacker isn't serving
-          different files to a different browser or connection. Run it from the same browser and network you use
-          alo.ne on.</p></div>
-        <div class="data"><span class="tag">You can trust this page</span><p>The script is open source. Read
-          <a href="check.js">check.js</a>, or use the manual steps below.</p></div>
-      </section>
+    <div class="code needs-js">
+      <div class="code-head">
+        <div>
+          <h2>Code check</h2>
+          <p class="hint">Downloads our code fresh and compares it with the release we signed. This page comes straight from our server, not through Cloudflare.</p>
+        </div>
+        <button class="retry" id="again" type="button">Check again</button>
+      </div>
+      <div id="widget"></div>
+    </div>
 
-      <section id="manual">
-        <div class="section-head"><span class="badge">03</span><h2>Check it yourself</h2></div>
-        <p>Every release list is signed with our PGP key. The key's fingerprint is published on GitHub, Discord and
-          keys.openpgp.org.</p>
-        <ul>
-          <li>Download the latest signed lists, <code>webchat.txt.asc</code> and <code>dashboard.txt.asc</code>, from
-            our public hashes repo on GitHub, or from the release posts in Discord or Telegram.</li>
-          <li>Run <code>gpg --verify webchat.txt.asc</code>. It must report a good signature from our key.</li>
-          <li>Follow the commands inside each list. They download every file and check it with
-            <code>sha256sum -c</code>. Every line must say OK.</li>
-        </ul>
-        <div class="callout warn"><b>If anything doesn't match:</b> don't enter passwords or send encrypted
-          messages through the website, and tell us at <a href="mailto:support@alo.ne">support@alo.ne</a>. For XMPP usage, device clients aren't affected as they do not go through cloudflare at all.</div>
-      </section>
+    <div class="row needs-js">
+      <div>
+        <h2>Addresses</h2>
+        <p class="hint">Every script the main pages load has to be in the signed release.</p>
+        <p class="hint" id="help" hidden>Open an address to see what didn't match. If it's still there after 5 minutes, tell us at <a href="mailto:support@alo.ne">support@alo.ne</a>.</p>
+      </div>
+      <ul class="sites" id="sites"></ul>
+    </div>
+
+    <div class="row">
+      <div>
+        <h2>What it proves</h2>
+        <p class="hint">And what it can't.</p>
+      </div>
+      <ul class="facts">
+        <li><b>It proves</b> the files sent to this browser right now are the ones we released.</li>
+        <li><b>It also catches</b> any script file added on the way, by Cloudflare or anyone else.</li>
+        <li><b>It can't check</b> the small scripts written into each page, because they change every time.</li>
+        <li><b>It can't rule out</b> someone sending different files to another browser or connection. Run it on the ones you use for alo.ne.</li>
+        <li><b>It doesn't check</b> the PGP signature on the list. The steps below do.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <div>
+        <h2>Check it yourself</h2>
+        <p class="hint">Needs gpg, curl and sha256sum. Our key's fingerprint is on GitHub, Discord and keys.openpgp.org.</p>
+      </div>
+      <ol class="steps">
+        <li>Download the signed lists, <a href="https://raw.githubusercontent.com/aloneservices/alone-hashes/main/dashboard.txt.asc">dashboard.txt.asc</a> and <a href="https://raw.githubusercontent.com/aloneservices/alone-hashes/main/webchat.txt.asc">webchat.txt.asc</a>. They're also in the release posts on Discord and Telegram.</li>
+        <li>Run <code>gpg --verify dashboard.txt.asc</code>. It has to say the signature is good and from our key.</li>
+        <li>Follow the commands inside each list. Every line has to say OK.</li>
+        <li>If one doesn't, don't enter passwords or send encrypted messages on the website. XMPP apps aren't affected, they don't go through Cloudflare.</li>
+      </ol>
     </div>
   </div>
 
   <footer>
-    <span>The luxury privacy-based service dedicated to safeguarding your information in style with our personalized bio-link service, file hosting, and email service.The luxury privacy-based service dedicated to safeguarding your information in style with our personalized bio-link service, file hosting, and email service.</span>
+    <span>The scripts on this page are open source: <a href="check.js">check.js</a><a href="widget.js">widget.js</a><a href="page.js">page.js</a></span>
     <span><a href="https://legal.alo.ne">Legal &amp; privacy</a><a class="accent" href="mailto:support@alo.ne">support@alo.ne</a></span>
   </footer>
 </main>
 <script src="check.js"></script>
+<script src="widget.js"></script>
+<script src="page.js"></script>
 </body>
 </html>
