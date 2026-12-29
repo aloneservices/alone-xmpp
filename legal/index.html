@@ -23,7 +23,7 @@
     <p class="lead">What we store, what we don't, and what we could technically see.
       We don't care to lie for marketing purposes.</p>
     <div class="meta">
-      <span class="mono">Last updated · 12 Nov 2026</span>
+      <span class="mono">Last updated · 29 Dec 2026</span>
       <span>·</span>
       <a target="_top" href="https://check.alo.ne">Check our code</a>
     </div>
@@ -36,6 +36,7 @@
         <a href="#where">Where data lives</a>
         <a href="#never">What we never keep</a>
         <a href="#dashboard">Dashboard</a>
+        <a href="#passwords">Passwords and Ledger</a>
         <a href="#files">File host</a>
         <a href="#email">Email</a>
         <a href="#chat">Chat</a>
@@ -50,14 +51,15 @@
         <div class="section-head"><span class="badge">01</span><h2>Where your data lives</h2></div>
         <table>
           <tr><th>Service</th><th>Location</th></tr>
-          <tr><td>Dashboard, accounts and payments</td><td>United Kingdom</td></tr>
+          <tr><td>Dashboard, accounts, Passwords, Ledger and payments</td><td>United Kingdom</td></tr>
           <tr><td>File host storage</td><td>United Kingdom Local</td></tr>
           <tr><td>Email (mx1 and mx2)</td><td>United Kingdom</td></tr>
           <tr><td>Email backups</td><td>United Kingdom</td></tr>
           <tr><td>Chat (XMPP, IRC and the webchat), this page and the code check</td><td>Canada</td></tr>
         </table>
-        <p>The alo.ne website and API go through Cloudflare (a US company) for protection against attacks. The chat
-          server, the mail servers, this page and the code check don't: you connect to them directly.</p>
+        <p>The alo.ne website, API, webmail, Passwords, Ledger and Files go through Cloudflare (a US company) for
+          protection against attacks. The chat server, the mail servers, this page and the code check don't: you
+          connect to them directly.</p>
       </section>
 
       <section id="never">
@@ -65,62 +67,98 @@
         <ul>
           <li>IP addresses. Not in logs, not in the database. Mail and chat servers run with logging off.</li>
           <li>Access logs or tracking. No analytics, no ad trackers, no fingerprinting.</li>
-          <li>Your passwords in readable form. Dashboard passwords are stored as a one-way argon2id hash.</li>
+          <li>Your passwords in readable form. Your dashboard password isn't sent to us anymore, we only keep a key
+            made from it that can check your login. If you haven't logged in since our December 2026 update, we still have
+            the old one-way argon2id hash until you do.</li>
         </ul>
       </section>
 
       <section id="dashboard">
         <div class="section-head"><span class="badge">03</span><h2>Dashboard and account</h2></div>
-        <div class="data"><span class="tag">Account</span><p>Username, a hash of your password, your 2FA secret if
-          2FA is on, membership and storage limits, email address and aliases if you use email, biolink profile and
-          badges, referral and reseller records, invite codes, credits and items, and your Discord ID and username if
-          you link Discord.</p></div>
+        <div class="data"><span class="tag">Account</span><p>Username, the key that checks your password, your 2FA
+          secret and recovery codes if 2FA is on, membership and storage limits, email address and aliases if you use
+          email, biolink profile and badges, referral and reseller records, invite codes, credits, items, market sales and loans, the reason if
+          you're banned, and your Discord ID and username if you link Discord. Casino bets are kept for 30 days and
+          daily totals for 400.</p></div>
+        <div class="data"><span class="tag">Logins</span><p>For each login, which service it's for, whether it's one of
+          our apps and when it was last used. No IP, browser or device name. Logins end after 30 days without use, or
+          a year in our apps.</p></div>
+        <div class="data"><span class="tag">Encryption keys</span><p>Your public key, and your private key locked with
+          your dashboard password. We can't unlock it, so if you forget that password we can't recover your saved
+          passwords, ledgers, private mail or encrypted files.</p></div>
         <div class="data"><span class="tag">Biolink views</span><p>Your IP is used briefly, in memory only, so one
           visit counts once. It's never saved.</p></div>
         <div class="callout"><b>Technically, we can see:</b> everything listed above. Cloudflare sits in front of
-          the website and API, so it sees your IP and the requests you make there. Your passwords (dashboard, email,
-          webmail and chat) are encrypted in your browser with a key only our server holds before they're sent, so
-          Cloudflare only sees scrambled data. That code is itself delivered through Cloudflare, so you can check it
+          the website and API, so it sees your IP and the requests you make there. Your email and chat
+          passwords are encrypted in your browser for our server before they're sent, so Cloudflare only sees scrambled
+          data. So is your dashboard password the first time you log in after our December 2026 update, and after
+          that it's never sent. That code is itself delivered through Cloudflare, so you can check it
           hasn't been changed at <a target="_top" href="https://check.alo.ne">check.alo.ne</a>, which doesn't go through
-          Cloudflare. Cloudflare does see the short-lived (5-minute) login tokens your browser sends with each
-          request.</div>
+          Cloudflare. Cloudflare does see the login tokens your browser sends with its requests. They
+          give access to your account until they run out, but can't unlock anything encrypted with your dashboard
+          password.</div>
+      </section>
+
+      <section id="passwords">
+        <div class="section-head"><span class="badge">04</span><h2>Passwords and Ledger</h2></div>
+        <p>Both are encrypted in your browser before anything is sent. Only you and the people you share with can open
+          them.</p>
+        <div class="data"><span class="tag">Passwords</span><p>Your logins, notes, vault and folder names and history
+          are all encrypted. We keep no dates for them.</p></div>
+        <div class="data"><span class="tag">Ledger</span><p>Everything you enter is encrypted, including the ledger's
+          name. We keep when a ledger was made and last changed, and whether it needs 2FA.</p></div>
+        <div class="callout"><b>Technically, we can see:</b> how many vaults, folders, logins and ledgers you have, how
+          they're arranged, how big they are, and who you share them with. Not what's in them. Someone with a copy of our
+          database could still try to guess your dashboard password, so use a strong one.</div>
       </section>
 
       <section id="files">
-        <div class="section-head"><span class="badge">04</span><h2>File host</h2></div>
+        <div class="section-head"><span class="badge">05</span><h2>File host</h2></div>
         <p>Files sent through chat are deleted after 30 days, and you can delete any file whenever you like. Upload
           dates are hidden if you choose "remove timestamps".</p>
         <div class="data"><span class="tag">Files</span><p>Your files, their names, sizes and types, and the folders
           and shares you create.</p></div>
-        <div class="data"><span class="tag">Encrypted uploads</span><p>Encrypted in your browser before upload. We
-          only ever have scrambled data, and the key stays in your link.</p></div>
-        <div class="data"><span class="tag">Reports</span><p>If someone reports an encrypted file and includes its
-          key, our moderators can open that one file, and we keep the key for moderation.</p></div>
-        <div class="callout"><b>Technically, we can see:</b> normal uploads, and the names, sizes and types of all
-          files. We can't open encrypted uploads without the key. The key stays in the part of the link after
-          <code>#</code>, which browsers never send to us or to Cloudflare.</div>
+        <div class="data"><span class="tag">Encrypted uploads</span><p>Encrypted in your browser before upload,
+          along with the file's name. The key is locked with your account, so we can't use it. ShareX uploads and some
+          older files keep their key only in the link, and we can see their names.</p></div>
+        <div class="data"><span class="tag">Reports</span><p>If someone reports an encrypted file or folder and
+          includes its key, our moderators can open it, and we keep the key for moderation.</p></div>
+        <div class="callout"><b>Technically, we can see:</b> normal uploads with their names and types, and the
+          size and folder of every file, and its upload date unless you remove timestamps. Folder names too, even for encrypted folders. We can't open
+          encrypted uploads without the key. When you share a link, the key is in the part after <code>#</code>, which
+          browsers never send to us or to Cloudflare.</div>
       </section>
 
       <section id="email">
-        <div class="section-head"><span class="badge">05</span><h2>Email</h2></div>
+        <div class="section-head"><span class="badge">06</span><h2>Email</h2></div>
         <p>Mail servers keep no logs by default. If we need to debug a specific problem, we turn logging on for a set
-          time (usually 2 hours), and it's wiped when it switches off. Outgoing mail has your app name and your IP
-          removed from its headers.</p>
+          time (usually 2 hours), and it's wiped when it switches off. Outgoing mail has your app name, IP,
+          time zone, language and device removed from its headers.</p>
         <div class="data"><span class="tag">Storage</span><p>All mail sits on encrypted disks. With encrypted storage
           turned on, new mail is also encrypted with your own key, which is locked with your mail password.</p></div>
-        <div class="data"><span class="tag">Backups</span><p>Taken every 6 hours, encrypted, and kept for up to 12
-          months. Mail you delete can stay in older backups until they expire. With encrypted storage on, your mail
-          stays encrypted inside the backups too.</p></div>
-        <div class="callout"><b>Technically, we can see:</b> mail stored without encrypted storage, while the servers
-          are running. Senders, recipients and subjects of mail passing through. Your mail password when you log in,
+        <div class="data"><span class="tag">Private mailbox</span><p>If you turn it on, every email we store for you is
+          encrypted with its sender, subject and attachments, and only your dashboard password opens it. Mail between
+          two private mailboxes is encrypted in the browser before it's sent.</p></div>
+        <div class="data"><span class="tag">Aliases</span><p>Which aliases and hidden addresses are yours. A hidden
+          address you delete is switched off but stays linked to your mailbox, so nobody else can take it.</p></div>
+        <div class="data"><span class="tag">Webmail</span><p>While you're logged in to webmail, we keep your mail
+          password encrypted with a key from your login that we don't store. It's gone when you log out.</p></div>
+        <div class="data"><span class="tag">Backups</span><p>Taken once a week, encrypted before they leave the mail
+          server and stored on our own file host. We keep the newest two or three and delete older ones by hand. Mail you
+          delete stays in a backup until then. With encrypted storage or a private mailbox, your mail stays encrypted
+          inside the backups too.</p></div>
+        <div class="callout"><b>Technically, we can see:</b> mail stored without encrypted storage or a private
+          mailbox, while the servers are running. Mail passing through, unless it's between two private mailboxes or you
+          encrypted it yourself. Who it's from and to, always. For a private mailbox, also when mail arrives, how big it
+          is, its folder and if you read it. Your mail password when you log in,
           because the mail server has to check it. With encrypted storage on, we can't read stored mail without your
           password, but a server that was changed to capture passwords could. Webmail encrypts your mail password
           before it's sent, so Cloudflare can't read it, but our server decrypts it to log in to the mail server for
-          you.</div>
+          you. A private mailbox has no mail password.</div>
       </section>
 
       <section id="chat">
-        <div class="section-head"><span class="badge">06</span><h2>Chat (XMPP, IRC and the webchat)</h2></div>
+        <div class="section-head"><span class="badge">07</span><h2>Chat (XMPP, IRC and the webchat)</h2></div>
         <table>
           <tr><th>What</th><th>How long the server keeps it</th></tr>
           <tr><td>DMs</td><td>1 day, and only with your contacts by default. You can switch to all DMs or none.</td></tr>
@@ -158,29 +196,29 @@
       </section>
 
       <section id="payments">
-        <div class="section-head"><span class="badge">07</span><h2>Payments</h2></div>
-        <div class="data"><span class="tag">Crypto</span><p>We keep the order, the amount and the receiving address
-          we generated for it.</p></div>
+        <div class="section-head"><span class="badge">08</span><h2>Payments</h2></div>
+        <div class="data"><span class="tag">Crypto</span><p>We keep the order, the amount, the receiving address we
+          generated for it, and your email if you gave one.</p></div>
         <div class="data"><span class="tag">Cards</span><p>Handled by Mollie. We never see your card number. Mollie
           keeps what card processors are required to keep.</p></div>
-        <div class="data"><span class="tag">Payouts</span><p>For referrals and sales, we keep the amount, the currency
-          and the transaction ID.</p></div>
+        <div class="data"><span class="tag">Payouts</span><p>For referrals and sales, we keep the amount, the currency,
+          the address we paid and the transaction ID.</p></div>
         <div class="callout"><b>Technically, we can see:</b> your orders and payment history with us, and anything
           public on the blockchain about the addresses involved.</div>
       </section>
 
       <section id="requests">
-        <div class="section-head"><span class="badge">08</span><h2>Legal requests</h2></div>
+        <div class="section-head"><span class="badge">09</span><h2>Legal requests</h2></div>
         <p>We only respond to valid legal process from a court or authority with jurisdiction over the server
           involved, and we only hand over what this page says we have. Where the law allows, we tell the affected user
-          first. We can't hand over what we don't keep: no IP addresses, no access logs, no OMEMO-encrypted content,
-          and no DMs or channel messages past the times above.</p>
+          first. We can't hand over what we don't keep: no IP addresses, no access logs, nothing encrypted that we
+          can't open, and no DMs or channel messages past the times above.</p>
         <p>Like any provider, we can be legally ordered to change what we collect from then on. If that ever happens,
           this page and our announcements are where you'd see it, as far as the law lets us say.</p>
       </section>
 
       <section id="contact">
-        <div class="section-head"><span class="badge">09</span><h2>Contact</h2></div>
+        <div class="section-head"><span class="badge">10</span><h2>Contact</h2></div>
         <div class="callout warn"><b>Legal, abuse, privacy and law enforcement:</b>
           <a href="mailto:legal@alo.ne">legal@alo.ne</a>. This address works on every alo.ne domain and is read
           daily.</div>
