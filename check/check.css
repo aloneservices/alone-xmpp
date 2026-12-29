@@ -77,23 +77,6 @@ details ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 
 .panel .hint { margin-top: 4px; font-size: 12px; line-height: 1.6; color: var(--text-muted); }
 .panel p { margin: 0; }
 
-.status { display: flex; align-items: flex-start; gap: 16px; padding: 24px 0; }
-.status svg { flex: none; width: 28px; height: 28px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.status svg > * { display: none; }
-.status { --tone: var(--text-muted); }
-.status[data-state="ok"] { --tone: #34d399; }
-.status[data-state="changed"] { --tone: #e57c8e; }
-.status[data-state="error"] { --tone: #fbbf24; }
-.status svg { color: var(--tone); }
-.status[data-state="running"] svg { animation: spin 1s linear infinite; }
-.status[data-state="running"] .spinner,
-.status:not([data-state="running"]) .shield,
-.status[data-state="ok"] .tick-mark,
-.status[data-state="changed"] .alert-mark, .status[data-state="error"] .alert-mark { display: inline; }
-#status-title { font: 600 18px/1.25 'Radio Canada Big', sans-serif; letter-spacing: -0.02em; }
-#status-text { margin-top: 4px; font-size: 13px; color: rgba(235, 232, 255, 0.58); }
-@keyframes spin { to { transform: rotate(360deg); } }
-
 .code { display: grid; gap: 12px; }
 .code-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .code-head .retry { margin: 0; }
@@ -122,5 +105,4 @@ details ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 
 @media (prefers-reduced-motion: reduce) {
   .widget .tick, .widget .solid { transition: none; }
   .widget .route .path { animation: none; stroke-dashoffset: 0; }
-  .status[data-state="running"] svg { animation: none; }
 }

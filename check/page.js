@@ -1,16 +1,9 @@
 ;(() => {
   if (document.documentElement.classList.contains('embed')) return
 
-  const STATUS = {
-    running: ['Checking', 'This takes a few seconds.'],
-    ok: ['Everything matches', 'Every address serves the code we signed.'],
-    changed: ['Action needed', "Some of the code doesn't match our signed release. Don't enter your password on the addresses marked below. If we just released an update, wait 5 minutes and check again."],
-    error: ["Couldn't check everything", "Some files didn't load, so this isn't a pass. Check your connection and try again."],
-  }
   const WEBCHAT_SITE = 'chat.alo.ne'
 
   const byId = id => document.getElementById(id)
-  const status = byId('status')
   const again = byId('again')
   const help = byId('help')
   const widget = createWidget()
@@ -21,14 +14,6 @@
     byId('sites').append(row)
     return [site, row]
   }))
-
-  const setStatus = state => {
-    status.dataset.state = state
-    const [title, text] = STATUS[state]
-    byId('status-title').textContent = title
-    byId('status-text').textContent = text
-    again.disabled = state === 'running'
-  }
 
   const setSite = (site, state, text, files = []) => {
     const row = sites.get(site)
@@ -41,7 +26,6 @@
   const worst = results => results.some(result => result !== 'error') ? 'changed' : 'error'
 
   async function run() {
-    setStatus('running')
     widget.start()
     help.hidden = true
     for (const site of sites.keys()) setSite(site, 'running', '…')
@@ -49,7 +33,6 @@
     const [dashboard, webchat] = await Promise.all([signedFiles(DASHBOARD.list), signedFiles(WEBCHAT.list)])
     if (!dashboard || !webchat) {
       for (const site of sites.keys()) setSite(site, 'error', 'Not checked')
-      setStatus('error')
       return widget.finish('error', "Couldn't reach the signed list", "GitHub didn't answer, so nothing was compared")
     }
 
@@ -80,15 +63,19 @@
 
     const found = [...bad.values()].flat()
     if (!found.length) {
-      setStatus('ok')
       return widget.finish('ok', 'Signed code matches', `${jobs.length} files on ${sites.size} addresses`)
     }
     const state = worst(found.map(({ result }) => result))
-    setStatus(state)
     widget.finish(state, `${found.length} ${found.length === 1 ? 'file' : 'files'} ${state === 'changed' ? "didn't match" : "didn't load"}`, `Out of ${jobs.length} on ${sites.size} addresses`)
     help.hidden = false
   }
 
-  again.addEventListener('click', run)
-  run()
+  async function check() {
+    again.disabled = true
+    await run()
+    again.disabled = false
+  }
+
+  again.addEventListener('click', check)
+  check()
 })()
