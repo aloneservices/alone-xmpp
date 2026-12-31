@@ -23,7 +23,7 @@
     <p class="lead">What we store, what we don't, and what we could technically see.
       We don't care to lie for marketing purposes.</p>
     <div class="meta">
-      <span class="mono">Last updated · 29 Dec 2026</span>
+      <span class="mono">Last updated · 31 Dec 2026</span>
       <span>·</span>
       <a target="_top" href="https://check.alo.ne">Check our code</a>
     </div>
@@ -55,11 +55,11 @@
           <tr><td>File host storage</td><td>United Kingdom Local</td></tr>
           <tr><td>Email (mx1 and mx2)</td><td>United Kingdom</td></tr>
           <tr><td>Email backups</td><td>United Kingdom</td></tr>
-          <tr><td>Chat (XMPP, IRC and the webchat), this page and the code check</td><td>Canada</td></tr>
+          <tr><td>Chat (XMPP, IRC and the webchat), this page, the code check and app downloads</td><td>Canada</td></tr>
         </table>
         <p>The alo.ne website, API, webmail, Passwords, Ledger and Files go through Cloudflare (a US company) for
-          protection against attacks. The chat server, the mail servers, this page and the code check don't: you
-          connect to them directly.</p>
+          protection against attacks. The chat server, the mail servers, this page, the code check and app
+          downloads don't: you connect to them directly.</p>
       </section>
 
       <section id="never">
@@ -81,15 +81,22 @@
           you're banned, and your Discord ID and username if you link Discord. Casino bets are kept for 30 days and
           daily totals for 400.</p></div>
         <div class="data"><span class="tag">Logins</span><p>For each login, which service it's for, whether it's one of
-          our apps and when it was last used. No IP, browser or device name. Logins end after 30 days without use, or
-          a year in our apps.</p></div>
+          our apps. When it was last used is locked with a key from that login that we don't store, so our server can
+          only read it while you're using that login. Your settings also show a name like "Chrome on Windows" and when
+          you last used it. Those are encrypted on your device, so only you can read them. No IP. Logins end after 30
+          days without use, or a year in our apps, but stay in your list until you log in there again, end them or
+          change your password.</p></div>
+        <div class="data"><span class="tag">App downloads</span><p>Our apps download and update straight from our server at
+          <a target="_top" href="https://download.alo.ne">download.alo.ne</a>, and we don't log it. AloneMail 1.1.4 and
+          older still look for updates on GitHub, so GitHub sees your IP until you update.</p></div>
         <div class="data"><span class="tag">Encryption keys</span><p>Your public key, and your private key locked with
           your dashboard password. We can't unlock it, so if you forget that password we can't recover your saved
           passwords, ledgers, private mail or encrypted files.</p></div>
         <div class="data"><span class="tag">Biolink views</span><p>Your IP is used briefly, in memory only, so one
           visit counts once. It's never saved.</p></div>
-        <div class="callout"><b>Technically, we can see:</b> everything listed above. Cloudflare sits in front of
-          the website and API, so it sees your IP and the requests you make there. Your email and chat
+        <div class="callout"><b>Technically, we can see:</b> everything listed above, except the names of your logins, when
+          they were last used and your private key. Our server also sees which browser you use each time it connects, but doesn't save it.
+          Cloudflare sits in front of the website and API, so it sees your IP, browser and the requests you make there. Your email and chat
           passwords are encrypted in your browser for our server before they're sent, so Cloudflare only sees scrambled
           data. So is your dashboard password the first time you log in after our December 2026 update, and after
           that it's never sent. That code is itself delivered through Cloudflare, so you can check it
@@ -136,9 +143,11 @@
           time zone, language and device removed from its headers.</p>
         <div class="data"><span class="tag">Storage</span><p>All mail sits on encrypted disks. With encrypted storage
           turned on, new mail is also encrypted with your own key, which is locked with your mail password.</p></div>
-        <div class="data"><span class="tag">Private mailbox</span><p>If you turn it on, every email we store for you is
-          encrypted with its sender, subject and attachments, and only your dashboard password opens it. Mail between
-          two private mailboxes is encrypted in the browser before it's sent.</p></div>
+        <div class="data"><span class="tag">Private mailbox</span><p>New mailboxes are private from the start. Older ones
+          have to switch before the email page on the dashboard opens again, and stay as they were until then. Every
+          email we store for a private mailbox is encrypted with its sender, subject and attachments, and only your
+          dashboard password opens it. Mail between two private mailboxes is encrypted on your device before it's
+          sent.</p></div>
         <div class="data"><span class="tag">Aliases</span><p>Which aliases and hidden addresses are yours. A hidden
           address you delete is switched off but stays linked to your mailbox, so nobody else can take it.</p></div>
         <div class="data"><span class="tag">Webmail</span><p>While you're logged in to webmail, we keep your mail
@@ -150,10 +159,10 @@
         <div class="callout"><b>Technically, we can see:</b> mail stored without encrypted storage or a private
           mailbox, while the servers are running. Mail passing through, unless it's between two private mailboxes or you
           encrypted it yourself. Who it's from and to, always. For a private mailbox, also when mail arrives, how big it
-          is, its folder and if you read it. Your mail password when you log in,
-          because the mail server has to check it. With encrypted storage on, we can't read stored mail without your
-          password, but a server that was changed to capture passwords could. Webmail encrypts your mail password
-          before it's sent, so Cloudflare can't read it, but our server decrypts it to log in to the mail server for
+          is, its folder, if you read or starred it, if it was marked as spam and if it came from another private
+          mailbox. Your mail password when you log in, because the mail server has to check it. With encrypted storage
+          on, we can't read stored mail without your password, but a server that was changed to capture passwords could.
+          Webmail encrypts your mail password before it's sent, so Cloudflare can't read it, but our server decrypts it to log in to the mail server for
           you. A private mailbox has no mail password.</div>
       </section>
 

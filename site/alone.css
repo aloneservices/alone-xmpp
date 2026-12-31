@@ -92,6 +92,7 @@ b, strong { color: var(--foreground); font-weight: 600; }
 .data { border-radius: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--border-subtle); }
 .data .tag { display: block; font: 700 10px 'Geist Mono', monospace; text-transform: uppercase; letter-spacing: .18em; color: var(--primary-light); margin-bottom: 6px; }
 .data p { margin: 0; font-size: 13px; color: var(--text-muted); }
+pre.data { margin: 0; overflow-x: auto; font: 12px/1.8 'Geist Mono', monospace; color: var(--text-muted); }
 
 .callout { border-radius: 12px; padding: 16px; font-size: 13px; color: var(--text-muted); background: rgba(124,107,255,0.06); border: 1px solid rgba(124,107,255,0.22); }
 .callout.warn { background: rgba(251,191,36,0.06); border-color: rgba(251,191,36,0.22); }

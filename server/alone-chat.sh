@@ -7,8 +7,8 @@ DOMAINS=(alo.ne e.rip afra.id sexu.al deni.al)
 PRIMARY=alo.ne
 LEGAL_EMAIL=legal@alo.ne
 LEGAL_URL=https://legal.alo.ne
-HOSTS_A=(chat irc upload conference proxy turn legal check)
-CERT_NAMES="alo.ne conference.alo.ne upload.alo.ne chat.alo.ne irc.alo.ne proxy.alo.ne turn.alo.ne legal.alo.ne check.alo.ne e.rip afra.id sexu.al deni.al"
+HOSTS_A=(chat irc upload conference proxy turn legal check download)
+CERT_NAMES="alo.ne conference.alo.ne upload.alo.ne chat.alo.ne irc.alo.ne proxy.alo.ne turn.alo.ne legal.alo.ne check.alo.ne download.alo.ne e.rip afra.id sexu.al deni.al"
 WG_CHAT_IP=10.20.0.2
 WG_ORIGIN_IP=10.20.0.1
 STATE=/root/alone-chat.env
@@ -141,7 +141,7 @@ for domain in "${DOMAINS[@]}"; do
 done
 
 say "WireGuard"
-if [ ! -f /etc/wireguard/wg0.key ]; then umask 077; wg genkey > /etc/wireguard/wg0.key; fi
+if [ ! -f /etc/wireguard/wg0.key ]; then (umask 077; wg genkey > /etc/wireguard/wg0.key); fi
 WG_PUB=$(wg pubkey < /etc/wireguard/wg0.key)
 {
   echo "[Interface]"
@@ -830,7 +830,7 @@ EOF
 systemctl enable -q coturn; systemctl restart coturn
 
 say "nginx"
-install -d -m 755 /srv/mb-media
+install -d -m 755 /srv/mb-media /srv/apps
 BACKEND_HOSTPORT=${BACKEND_URL#http://}
 cat > /etc/nginx/nginx.conf <<EOF
 # Managed by alone-chat.sh
@@ -941,10 +941,42 @@ http {
     add_header Strict-Transport-Security "max-age=31536000" always;
     location / { proxy_pass http://127.0.0.1:8087/check/; }
   }
+
+  server {
+    listen 127.0.0.1:8443 ssl;
+    http2 on;
+    server_name download.alo.ne;
+    ssl_certificate /etc/letsencrypt/live/alone-chat/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/alone-chat/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    location / { ssi on; proxy_pass http://127.0.0.1:8087/download/; }
+    location /latest/ { root /srv/apps; }
+  }
 }
 EOF
 rm -f /etc/nginx/sites-enabled/default
 nginx -t -q && systemctl enable -q nginx && systemctl restart nginx
+
+say "Apps (copies new releases from GitHub every hour)"
+cat > /etc/cron.hourly/alone-apps <<'EOF'
+#!/bin/bash
+set -euo pipefail
+cd /srv/apps
+release=$(curl -fsS --max-time 20 https://api.github.com/repos/Alo-ne/Apps/releases/latest)
+version=$(jq -r .tag_name <<< "$release")
+[ ! -d "$version" ] || exit 0
+
+rm -rf new; mkdir new; cd new
+jq -r '"# \(.tag_name)", (.assets[] | "\(.digest | ltrimstr("sha256:"))  \(.name)")' <<< "$release" > SHA256SUMS
+jq -r '.assets[].browser_download_url' <<< "$release" | xargs curl -fsSL --max-time 600 --remote-name-all
+sha256sum -c --strict --quiet SHA256SUMS
+
+cd ..; mv new "$version"; ln -sfn "$version" latest
+find . -mindepth 1 -maxdepth 1 -type d ! -name "$version" -exec rm -r {} +
+EOF
+chmod 755 /etc/cron.hourly/alone-apps
+/etc/cron.hourly/alone-apps || warn "Could not copy the apps, it tries again every hour"
 
 say "chatsync (ranks, bans, vhosts and bridge labels every minute)"
 install -d -m 755 /var/lib/alone

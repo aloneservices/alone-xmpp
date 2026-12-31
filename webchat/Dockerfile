@@ -15,6 +15,8 @@ COPY legal /usr/share/nginx/html/legal
 COPY check /usr/share/nginx/html/check
 COPY site /usr/share/nginx/html/legal
 COPY site /usr/share/nginx/html/check
+COPY download /usr/share/nginx/html/download
+COPY site /usr/share/nginx/html/download
 COPY public /usr/share/nginx/html/public
 COPY site /usr/share/nginx/html/public
 EXPOSE 8087
