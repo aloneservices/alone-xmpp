@@ -111,6 +111,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get install -yq prosody lua-dbi-sqlite3 luarocks mercurial nginx libnginx-mod-stream coturn wireguard nftables certbot \
   python3-certbot-dns-cloudflare jq curl git netcat-openbsd whois ca-certificates tar
+apt-get install -yq --no-install-recommends cron # the recommended packages include a mail server
 prosodyctl about 2>/dev/null | grep -q 'Prosody 13' || warn "Prosody 13 expected, check: prosodyctl about"
 
 say "Cloudflare DNS (adds missing records only)"
