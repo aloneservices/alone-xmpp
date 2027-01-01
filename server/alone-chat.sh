@@ -286,7 +286,7 @@ local secret = module:get_option_string("alone_secret");
 local domains = module:get_option_set("alone_domains", { "alo.ne" });
 local mod_muc = module:depends("muc");
 
-local roles = { admins = {}, moderators = {}, resellers = {}, premium = {}, banned = {}, plates = {} };
+local roles = { admins = {}, moderators = {}, premium = {}, banned = {}, plates = {} };
 local sets = {};
 local bridge = module:get_option_string("alone_bridge", "bridge");
 local function premium_ok(node) return node == bridge or sets.premium[node]; end
@@ -310,7 +310,6 @@ local icons = { star = "⭐", crown = "👑", gem = "💎", shield = "🛡", fla
 local function rank_of(username)
 	if sets.admins[username] then return "admin", "Admin"; end
 	if sets.moderators[username] then return "moderator", "Moderator"; end
-	if sets.resellers[username] then return "reseller", "Reseller"; end
 	if sets.premium[username] then return "premium", "Premium"; end
 end
 
@@ -349,7 +348,7 @@ local function refresh()
 		local data = json.decode(body);
 		if not data then return; end
 		roles = data;
-		sets = { admins = to_set(data.admins), moderators = to_set(data.moderators), resellers = to_set(data.resellers),
+		sets = { admins = to_set(data.admins), moderators = to_set(data.moderators),
 			premium = to_set(data.premium), banned = to_set(data.banned) };
 		for room in mod_muc.live_rooms() do
 			for _, occupant in room:each_occupant() do apply(room, occupant); end
@@ -387,7 +386,7 @@ local function refresh()
 	return 60;
 end
 
-sets = { admins = {}, moderators = {}, resellers = {}, premium = {}, banned = {} };
+sets = { admins = {}, moderators = {}, premium = {}, banned = {} };
 module:add_timer(1, refresh);
 
 module:add_timer(2, function()
@@ -993,8 +992,7 @@ valid() { [[ $1 =~ ^[a-z0-9]+$ ]]; }
 echo "$roles" | jq '
   def icon: {star:"⭐",crown:"👑",gem:"💎",shield:"🛡",flame:"🔥",bolt:"⚡",heart:"❤",skull:"💀",moon:"🌙",sun:"☀",leaf:"🍃",spade:"♠",club:"♣",diamond:"♦",clover:"🍀",dice:"🎲"}[.] // "";
   (reduce (.premium[]) as $u ({}; .[$u] = "Premium")) as $p |
-  (reduce (.resellers[]) as $u ($p; .[$u] = "Reseller")) as $r |
-  (reduce (.moderators[]) as $u ($r; .[$u] = "Moderator")) as $m |
+  (reduce (.moderators[]) as $u ($p; .[$u] = "Moderator")) as $m |
   (reduce (.admins[]) as $u ($m; .[$u] = "Admin")) as $rank |
   .plates as $plates |
   (.ircColours // {}) as $irc |
@@ -1008,10 +1006,10 @@ echo "$roles" | jq '{users: .banned, discord: .bannedDiscord}' > "$dir/denylist.
 desired=$(echo "$roles" | jq -r '
   . as $r |
   def rank($u): if ($r.admins | index($u)) then "admin" elif ($r.moderators | index($u)) then "mod"
-    elif ($r.resellers | index($u)) then "reseller" elif ($r.premium | index($u)) then "premium" else empty end;
+    elif ($r.premium | index($u)) then "premium" else empty end;
   ([.chatUsers[] | select(. as $u | $r.banned | index($u) | not)][] | "active \(.)"),
   (.banned[] | "banned \(.)"),
-  (([.admins[], .moderators[], .resellers[], .premium[]] | unique)[] as $u | "vhost \($u) \(rank($u)).alo.ne"),
+  (([.admins[], .moderators[], .premium[]] | unique)[] as $u | "vhost \($u) \(rank($u)).alo.ne"),
   (.admins[] | "amode \(.) +q"), (.moderators[] | "amode \(.) +o"),
   (.premium[] | "premium \(.)"), "premium bridge"' | sort -u)
 [ -f "$dir/rooms-v2" ] || rm -f "$dir/applied"

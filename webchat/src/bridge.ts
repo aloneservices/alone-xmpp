@@ -15,7 +15,6 @@ export type Profile = {
   nid: number
   staffType: number
   isPremium: boolean
-  reseller: boolean
   biolinkUsername: string | null
   nameplate?: Plate
   chatColour?: string

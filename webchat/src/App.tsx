@@ -18,7 +18,6 @@ const SKELETON = Array.from({ length: 40 }, (_, i) => ({ name: 48 + (i * 37) % 4
 const RANKS = {
   admin: { label: 'Admin', colour: '#ef4444' },
   moderator: { label: 'Moderator', colour: '#a855f7' },
-  reseller: { label: 'Reseller', colour: '#4ade80' },
   premium: { label: 'Premium', colour: '#60a5fa' },
 }
 
@@ -26,7 +25,6 @@ function rankOf(profile?: Profile) {
   if (!profile) return null
   if (profile.staffType === 1) return RANKS.admin
   if (profile.staffType === 2) return RANKS.moderator
-  if (profile.reseller) return RANKS.reseller
   if (profile.isPremium) return RANKS.premium
   return null
 }
